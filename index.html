@@ -577,18 +577,18 @@ df.<span class="fn">drop</span>([<span class="str">'PassengerId'</span>, <span c
 <span class="cm"># 2b. Impute missing Age with the median</span>
 age_median = df[<span class="str">'Age'</span>].<span class="fn">median</span>()
 <span class="fn">print</span>(<span class="fn">f"Median Age: {age_median}"</span>)
-df[<span class="str">'Age'</span>].<span class="fn">fillna</span>(age_median, inplace=<span class="kw">True</span>)
+df[<span class="str">'Age'</span>] = df[<span class="str">'Age'</span>].<span class="fn">fillna</span>(age_median)       <span class="cm"># ✅ use assignment (inplace deprecated)</span>
 
 <span class="cm"># 2c. Fill missing Embarked with the mode (most common value)</span>
 embarked_mode = df[<span class="str">'Embarked'</span>].<span class="fn">mode</span>()[<span class="num">0</span>]
 <span class="fn">print</span>(<span class="fn">f"Mode of Embarked: {embarked_mode}"</span>)
-df[<span class="str">'Embarked'</span>].<span class="fn">fillna</span>(embarked_mode, inplace=<span class="kw">True</span>)
+df[<span class="str">'Embarked'</span>] = df[<span class="str">'Embarked'</span>].<span class="fn">fillna</span>(embarked_mode)  <span class="cm"># ✅ use assignment (inplace deprecated)</span>
 
 <span class="cm"># 2d. Encode Sex: male=1, female=0 (label encoding)</span>
 df[<span class="str">'Sex'</span>] = df[<span class="str">'Sex'</span>].<span class="fn">map</span>({<span class="str">'male'</span>: <span class="num">1</span>, <span class="str">'female'</span>: <span class="num">0</span>})
 
 <span class="cm"># 2e. Encode Embarked using one-hot encoding (avoids ordinal assumption)</span>
-df = pd.<span class="fn">get_dummies</span>(df, columns=[<span class="str">'Embarked'</span>], drop_first=<span class="kw">True</span>)
+df = pd.<span class="fn">get_dummies</span>(df, columns=[<span class="str">'Embarked'</span>], drop_first=<span class="kw">True</span>, dtype=<span class="fn">int</span>)  <span class="cm"># ✅ dtype=int prevents bool columns in pandas 2+</span>
 
 <span class="cm"># 2f. Verify: no more missing values</span>
 <span class="fn">print</span>(<span class="str">"\n✅ Missing values after cleaning:"</span>)
@@ -654,7 +654,7 @@ survival_rate   = df[<span class="str">'Survived'</span>].<span class="fn">mean<
 
 <span class="cm"># 3e. Correlation with Survived</span>
 <span class="fn">print</span>(<span class="str">"\nCorrelation with Survived (sorted):"</span>)
-<span class="fn">print</span>(df.<span class="fn">corr</span>()[<span class="str">'Survived'</span>].<span class="fn">sort_values</span>(ascending=<span class="kw">False</span>).<span class="fn">round</span>(<span class="num">3</span>))</pre>
+<span class="fn">print</span>(df.<span class="fn">corr</span>(numeric_only=<span class="kw">True</span>)[<span class="str">'Survived'</span>].<span class="fn">sort_values</span>(ascending=<span class="kw">False</span>).<span class="fn">round</span>(<span class="num">3</span>))  <span class="cm"># ✅ numeric_only required in pandas 2+</span></pre>
   </div>
 
   <div class="q-block">
@@ -814,7 +814,7 @@ fig.<span class="fn">suptitle</span>(<span class="str">'Titanic Survival Analysi
 
 <span class="cm"># ── Chart 1: Survival Count ──────────────────────────────────────────────</span>
 sns.<span class="fn">countplot</span>(x=<span class="str">'Survived'</span>, data=df_orig, ax=axes[<span class="num">0</span>,<span class="num">0</span>],
-              palette=[<span class="str">'#EF4444'</span>, <span class="str">'#22C55E'</span>])
+              hue=<span class="str">'Survived'</span>, palette=[<span class="str">'#EF4444'</span>, <span class="str">'#22C55E'</span>], legend=<span class="kw">False</span>)  <span class="cm"># ✅ hue required in seaborn 0.13+</span>
 axes[<span class="num">0</span>,<span class="num">0</span>].<span class="fn">set_title</span>(<span class="str">'Chart 1: Survival Count'</span>, fontweight=<span class="str">'bold'</span>)
 axes[<span class="num">0</span>,<span class="num">0</span>].<span class="fn">set_xlabel</span>(<span class="str">'Survived (0=No, 1=Yes)'</span>)
 axes[<span class="num">0</span>,<span class="num">0</span>].<span class="fn">set_ylabel</span>(<span class="str">'Number of Passengers'</span>)
@@ -825,7 +825,7 @@ axes[<span class="num">0</span>,<span class="num">0</span>].<span class="fn">set
 
 <span class="cm"># ── Chart 2: Survival Rate by Sex ────────────────────────────────────────</span>
 sns.<span class="fn">barplot</span>(x=<span class="str">'Sex'</span>, y=<span class="str">'Survived'</span>, data=df_orig,
-            palette=[<span class="str">'#3B82F6'</span>, <span class="str">'#EC4899'</span>], ax=axes[<span class="num">0</span>,<span class="num">1</span>])
+            hue=<span class="str">'Sex'</span>, palette=[<span class="str">'#3B82F6'</span>, <span class="str">'#EC4899'</span>], legend=<span class="kw">False</span>, ax=axes[<span class="num">0</span>,<span class="num">1</span>])  <span class="cm"># ✅ hue required in seaborn 0.13+</span>
 axes[<span class="num">0</span>,<span class="num">1</span>].<span class="fn">set_title</span>(<span class="str">'Chart 2: Survival Rate by Sex'</span>, fontweight=<span class="str">'bold'</span>)
 axes[<span class="num">0</span>,<span class="num">1</span>].<span class="fn">set_xlabel</span>(<span class="str">'Sex'</span>)
 axes[<span class="num">0</span>,<span class="num">1</span>].<span class="fn">set_ylabel</span>(<span class="str">'Survival Rate'</span>)
@@ -833,7 +833,7 @@ axes[<span class="num">0</span>,<span class="num">1</span>].<span class="fn">set
 
 <span class="cm"># ── Chart 3: Survival Rate by Passenger Class ────────────────────────────</span>
 sns.<span class="fn">barplot</span>(x=<span class="str">'Pclass'</span>, y=<span class="str">'Survived'</span>, data=df_orig,
-            palette=<span class="str">'viridis'</span>, ax=axes[<span class="num">1</span>,<span class="num">0</span>])
+            hue=<span class="str">'Pclass'</span>, palette=<span class="str">'viridis'</span>, legend=<span class="kw">False</span>, ax=axes[<span class="num">1</span>,<span class="num">0</span>])  <span class="cm"># ✅ hue required in seaborn 0.13+</span>
 axes[<span class="num">1</span>,<span class="num">0</span>].<span class="fn">set_title</span>(<span class="str">'Chart 3: Survival Rate by Passenger Class'</span>, fontweight=<span class="str">'bold'</span>)
 axes[<span class="num">1</span>,<span class="num">0</span>].<span class="fn">set_xlabel</span>(<span class="str">'Passenger Class (1=First, 3=Third)'</span>)
 axes[<span class="num">1</span>,<span class="num">0</span>].<span class="fn">set_ylabel</span>(<span class="str">'Survival Rate'</span>)
@@ -852,7 +852,7 @@ plt.<span class="fn">show</span>()
 
 <span class="cm"># ── BONUS: Correlation Heatmap ───────────────────────────────────────────</span>
 plt.<span class="fn">figure</span>(figsize=(<span class="num">10</span>, <span class="num">7</span>))
-sns.<span class="fn">heatmap</span>(df.<span class="fn">corr</span>(), annot=<span class="kw">True</span>, fmt=<span class="str">'.2f'</span>, cmap=<span class="str">'coolwarm'</span>,
+sns.<span class="fn">heatmap</span>(df.<span class="fn">corr</span>(numeric_only=<span class="kw">True</span>), annot=<span class="kw">True</span>, fmt=<span class="str">'.2f'</span>, cmap=<span class="str">'coolwarm'</span>,
             center=<span class="num">0</span>, linewidths=<span class="num">0.5</span>)
 plt.<span class="fn">title</span>(<span class="str">'Feature Correlation Heatmap'</span>, fontweight=<span class="str">'bold'</span>)
 plt.<span class="fn">tight_layout</span>()
@@ -1111,10 +1111,10 @@ df_orig = df.<span class="fn">copy</span>()
 
 <span class="cm"># ── 2. Clean ─────────────────────────────────────────────────────</span>
 df.<span class="fn">drop</span>([<span class="str">'PassengerId'</span>,<span class="str">'Name'</span>,<span class="str">'Ticket'</span>,<span class="str">'Cabin'</span>], axis=<span class="num">1</span>, inplace=<span class="kw">True</span>)
-df[<span class="str">'Age'</span>].<span class="fn">fillna</span>(df[<span class="str">'Age'</span>].<span class="fn">median</span>(), inplace=<span class="kw">True</span>)
-df[<span class="str">'Embarked'</span>].<span class="fn">fillna</span>(df[<span class="str">'Embarked'</span>].<span class="fn">mode</span>()[<span class="num">0</span>], inplace=<span class="kw">True</span>)
+df[<span class="str">'Age'</span>] = df[<span class="str">'Age'</span>].<span class="fn">fillna</span>(df[<span class="str">'Age'</span>].<span class="fn">median</span>())                    <span class="cm"># ✅ assignment form</span>
+df[<span class="str">'Embarked'</span>] = df[<span class="str">'Embarked'</span>].<span class="fn">fillna</span>(df[<span class="str">'Embarked'</span>].<span class="fn">mode</span>()[<span class="num">0</span>])  <span class="cm"># ✅ assignment form</span>
 df[<span class="str">'Sex'</span>] = df[<span class="str">'Sex'</span>].<span class="fn">map</span>({<span class="str">'male'</span>:<span class="num">1</span>,<span class="str">'female'</span>:<span class="num">0</span>})
-df = pd.<span class="fn">get_dummies</span>(df, columns=[<span class="str">'Embarked'</span>], drop_first=<span class="kw">True</span>)
+df = pd.<span class="fn">get_dummies</span>(df, columns=[<span class="str">'Embarked'</span>], drop_first=<span class="kw">True</span>, dtype=<span class="fn">int</span>)  <span class="cm"># ✅ dtype=int</span>
 
 <span class="cm"># ── 3. EDA (key stats) ────────────────────────────────────────────</span>
 <span class="fn">print</span>(<span class="str">"\nSurvival Rate:"</span>, df[<span class="str">'Survived'</span>].<span class="fn">mean</span>().<span class="fn">round</span>(<span class="num">3</span>))
@@ -1133,9 +1133,9 @@ y_pred = model.<span class="fn">predict</span>(X_test)
 
 <span class="cm"># ── 6. Visualize ──────────────────────────────────────────────────</span>
 fig, axes = plt.<span class="fn">subplots</span>(<span class="num">2</span>,<span class="num">2</span>,figsize=(<span class="num">14</span>,<span class="num">10</span>))
-sns.<span class="fn">countplot</span>(x=<span class="str">'Survived'</span>, data=df_orig, ax=axes[<span class="num">0</span>,<span class="num">0</span>], palette=[<span class="str">'#EF4444'</span>,<span class="str">'#22C55E'</span>])
-sns.<span class="fn">barplot</span>(x=<span class="str">'Sex'</span>,y=<span class="str">'Survived'</span>,data=df_orig,ax=axes[<span class="num">0</span>,<span class="num">1</span>])
-sns.<span class="fn">barplot</span>(x=<span class="str">'Pclass'</span>,y=<span class="str">'Survived'</span>,data=df_orig,ax=axes[<span class="num">1</span>,<span class="num">0</span>])
+sns.<span class="fn">countplot</span>(x=<span class="str">'Survived'</span>, data=df_orig, ax=axes[<span class="num">0</span>,<span class="num">0</span>], palette=[<span class="str">'#EF4444'</span>,<span class="str">'#22C55E'</span>], hue=<span class="str">'Survived'</span>, legend=<span class="kw">False</span>)
+sns.<span class="fn">barplot</span>(x=<span class="str">'Sex'</span>,y=<span class="str">'Survived'</span>,data=df_orig,ax=axes[<span class="num">0</span>,<span class="num">1</span>],hue=<span class="str">'Sex'</span>,legend=<span class="kw">False</span>)
+sns.<span class="fn">barplot</span>(x=<span class="str">'Pclass'</span>,y=<span class="str">'Survived'</span>,data=df_orig,ax=axes[<span class="num">1</span>,<span class="num">0</span>],hue=<span class="str">'Pclass'</span>,legend=<span class="kw">False</span>)
 sns.<span class="fn">histplot</span>(data=df_orig,x=<span class="str">'Age'</span>,hue=<span class="str">'Survived'</span>,bins=<span class="num">30</span>,ax=axes[<span class="num">1</span>,<span class="num">1</span>])
 plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()
 
